@@ -1,0 +1,98 @@
+.zn-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  contain: layout paint;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.zn-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  perspective: 2400px;
+  perspective-origin: 50% 50%;
+}
+
+.zn-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.zn-spread {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.zn-page {
+  position: absolute;
+  top: 0;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 38%);
+}
+
+.zn-page[hidden] {
+  display: none;
+}
+
+.zn-textlayers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.zn-textlayers[hidden] {
+  display: none;
+}
+
+.zn-textlayer {
+  position: absolute;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.zn-textlayer-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+.zn-textlayer span {
+  position: absolute;
+  white-space: pre;
+  margin: 0;
+  padding: 0;
+  color: transparent;
+  transform-origin: 0 0;
+  cursor: text;
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.zn-textlayer span::selection {
+  background: rgba(224, 178, 96, 0.35);
+  color: transparent;
+}
+
+.zn-stage.zn-inert {
+  cursor: default;
+}
+
+.zn-stage.zn-inert .zn-textlayers {
+  visibility: hidden;
+}
+
+.zn-book:fullscreen,
+.zn-book.zn-fullscreen {
+  width: 100%;
+  height: 100%;
+}
