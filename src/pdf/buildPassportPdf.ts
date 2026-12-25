@@ -2,7 +2,6 @@ import { jsPDF } from 'jspdf';
 import {
   PASSPORT_HOLDER,
   ProjectEntry,
-  getDynamicAge,
 } from '../data/passportData';
 import {
   PAGE_TEX_H,
@@ -15,8 +14,7 @@ import {
   bakePortfolioPageCanvas,
 } from './portfolioBookBaker';
 import journalSketchbookUrl from '../assets/images/journal_sketchbook_desk_1798022821583.jpg';
-import journalChennaiUrl from '../assets/images/journal_chennai_street_1798022821680.jpg';
-import journalCodingUrl from '../assets/images/journal_coding_night_1798022821757.jpg';
+import journalChennaiUrl from '../assets/images/chennai_temple_gopuram_1798109986359.jpg';
 import journalCharcoalUrl from '../assets/images/journal_charcoal_art_1798022821793.jpg';
 import journalPapersUrl from '../assets/images/journal_exam_papers_1798022822309.jpg';
 import journalToolsUrl from '../assets/images/journal_hardware_craft_1798022821195.jpg';
@@ -36,7 +34,7 @@ const FALLBACK_PORTRAIT_URL = '/src/assets/images/passport_holder_portrait_17970
 const JOURNAL_IMG_URLS: Record<JournalImgKey, string> = {
   sketchbook: journalSketchbookUrl,
   chennai: journalChennaiUrl,
-  coding: journalCodingUrl,
+  coding: '/assets/aistudio/image_a61c91ca.png',
   charcoal: journalCharcoalUrl,
   papers: journalPapersUrl,
   tools: journalToolsUrl,
@@ -46,6 +44,13 @@ const JOURNAL_IMG_URLS: Record<JournalImgKey, string> = {
   artPenguin: '/assets/artworks/artwork-01.jpg',
   paperfisherHome: '/assets/paperfisher/paperfisher-home.png',
   paperfisherTopical: '/assets/paperfisher/paperfisher-topical.png',
+  shotFlappy: '/assets/projects/flappybirdrl.png',
+  shot9626: '/assets/projects/9626js.png',
+  shotAppHide: '/assets/projects/apphide.png',
+  shotPaperSelect: '/assets/projects/paperselect.png',
+  shotPortfolio: '/assets/projects/portfolio-site.png',
+  pageOnePdfImg: '/assets/pages/page-1.png',
+  pageTwoPdfImg: '/assets/pages/page-2.png',
 };
 
 function loadImageElement(src: string, timeoutMs = 4500): Promise<HTMLImageElement | null> {
@@ -83,7 +88,6 @@ function getSearchableEntriesForPage(
   projects: ProjectEntry[],
   githubSyncedCount: number
 ): Array<{ text: string; x: number; y: number; size: number }> {
-  const age = getDynamicAge();
   switch (pageNumber) {
     case 1:
       return [
@@ -94,31 +98,23 @@ function getSearchableEntriesForPage(
       ];
     case 2:
       return [
-        { text: '01 ABOUT ME', x: 32, y: 42, size: 12 },
-        { text: 'VARUN GIRISHKRISHNA', x: 32, y: 345, size: 22 },
+        { text: '01 - About', x: 320, y: 36, size: 12 },
+        { text: 'Artist Designer Developer', x: 24, y: 120, size: 28 },
         {
-          text: `AGE ${age} BASE Chennai, IN Student Builder PUBLIC REPOS ${githubSyncedCount}`,
-          x: 225,
-          y: 120,
-          size: 11,
+          text: "Hey, I'm Varun—a student driven by curiosity, turning rough ideas into real things.",
+          x: 160,
+          y: 360,
+          size: 12,
         },
-        {
-          text: `I am a ${age}-year-old student, visual artist, and self-taught developer based in Chennai, India. Whether sketching on paper or shipping software, I gravitate toward work where visual clarity and sharp engineering reinforce each other.`,
-          x: 32,
-          y: 410,
-          size: 11,
-        },
+        { text: 'instagram.com/varun.girishkrishna github.com/gkvarun', x: 180, y: 470, size: 11 },
       ];
     case 3:
       return [
-        { text: 'WHERE ART MEETS CODE', x: 32, y: 80, size: 24 },
-        { text: 'Art & Design Software & AI Open Source', x: 32, y: 190, size: 13 },
-        {
-          text: 'Contents: 01 About Me 02 Major Projects 03-04 Dev Portfolio 05 Art & Gallery Portal 06-08 Journey 09 Archive & 2027 Goals',
-          x: 32,
-          y: 410,
-          size: 11,
-        },
+        { text: '01 - About', x: 320, y: 36, size: 12 },
+        { text: 'to back-end development and AI', x: 24, y: 80, size: 22 },
+        { text: 'varun@arch : ~$', x: 120, y: 120, size: 12 },
+        { text: 'from drawing, to front end design', x: 180, y: 420, size: 18 },
+        { text: 'TypeScript Java Python Figma Illustrator Photoshop Procreate', x: 40, y: 500, size: 10 },
       ];
     case 4:
       return [
@@ -160,7 +156,7 @@ function getSearchableEntriesForPage(
       ];
     case 9:
       return [
-        { text: 'Extensions Web & Studies PaperSelect-V1.0 Portfolio Kanso', x: 32, y: 60, size: 16 },
+        { text: 'Extensions Web & Studies PaperSelect-V1.0 Portfolio', x: 32, y: 60, size: 16 },
         {
           text: projects.slice(4).map((p) => `${p.title}: ${p.summary}`).join(' '),
           x: 32,
@@ -227,7 +223,7 @@ function getSearchableEntriesForPage(
       return [
         { text: '2027 GOALS', x: 32, y: 70, size: 24 },
         {
-          text: 'Engineering & Dev: Ship 3 polished open-source apps. Deepen TypeScript & applied ML. Grow Kanso. Art & Design: 20-piece sketchbook & poster series. High-res gallery scans. Motion typography & shader art. School & Growth: Academic excellence, honest process docs, collaboration.',
+          text: 'Engineering & Dev: Ship 3 polished open-source apps. Deepen TypeScript & applied ML. Art & Design: 20-piece sketchbook & poster series. High-res gallery scans. Motion typography & shader art. School & Growth: Academic excellence, honest process docs, collaboration.',
           x: 32,
           y: 160,
           size: 10,

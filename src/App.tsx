@@ -15,6 +15,7 @@ const PORTAL_PDF_PAGE = 11;
 const REPO_INDEX_PDF_PAGE = 18;
 const GOALS_PDF_PAGE = 19;
 const GITHUB_URL = `https://github.com/${PASSPORT_HOLDER.handle}`;
+const INSTAGRAM_URL = 'https://www.instagram.com/varun.girishkrishna/';
 
 interface ScreenRect {
   left: number;
@@ -76,7 +77,7 @@ export default function App() {
 
       setPortalRect(
         pdfPages.includes(PORTAL_PDF_PAGE) && validBox(rightBox)
-          ? mapPageBox(rightBox, 68, 1096, 1024 - 144, 110)
+          ? mapPageBox(rightBox, 340, 1136, 616, 104)
           : null
       );
 
@@ -84,11 +85,18 @@ export default function App() {
 
       if (pdfPages.includes(ABOUT_PDF_PAGE) && validBox(leftBox)) {
         links.push({
+          id: 'about-instagram',
+          rect: mapPageBox(leftBox, 422, 1048, 566, 82),
+          href: INSTAGRAM_URL,
+          label: "Open Varun's Instagram profile",
+          variant: 'dark',
+        });
+        links.push({
           id: 'about-github',
-          rect: mapPageBox(leftBox, 68, 1180, 1024 - 144, 88),
+          rect: mapPageBox(leftBox, 692, 1145, 298, 84),
           href: GITHUB_URL,
           label: "Open Varun's GitHub profile",
-          variant: 'light',
+          variant: 'dark',
         });
       }
 
@@ -97,7 +105,7 @@ export default function App() {
         if (pp.liveUrl) {
           links.push({
             id: 'dev-paperfisher-beta',
-            rect: mapPageBox(leftBox, 68, 1170, 456, 72),
+            rect: mapPageBox(leftBox, 68, 1168, 452, 76),
             href: pp.liveUrl,
             label: 'Open Paperfisher beta site',
             variant: 'dark',
@@ -105,10 +113,10 @@ export default function App() {
         }
         links.push({
           id: 'dev-paperfisher-github',
-          rect: mapPageBox(leftBox, 548, 1170, 400, 72),
+          rect: mapPageBox(leftBox, 544, 1168, 412, 76),
           href: pp.repoUrl,
           label: 'Open Paperfisher dataset on GitHub',
-          variant: 'light',
+          variant: 'dark',
         });
       }
 
@@ -116,75 +124,85 @@ export default function App() {
         const rl = findProj('FlappyBirdRL');
         links.push({
           id: 'dev-flappyrl',
-          rect: mapPageBox(rightBox, 68, 1170, 1024 - 144, 72),
+          rect: mapPageBox(rightBox, 360, 1168, 596, 76),
           href: rl.repoUrl,
           label: `Open ${rl.title} on GitHub`,
-          variant: 'light',
+          variant: 'dark',
         });
       }
 
       if (pdfPages.includes(DEV_II_LEFT_PAGE) && validBox(leftBox)) {
         const js = findProj('9626_JS');
         const ah = findProj('AppHide');
+        if (js.liveUrl) {
+          links.push({
+            id: 'live-9626js',
+            rect: mapPageBox(leftBox, 68, 566, 212, 64),
+            href: js.liveUrl,
+            label: `Open ${js.title} live site`,
+            variant: 'dark',
+          });
+        }
         links.push({
           id: 'dev-9626js',
-          rect: mapPageBox(leftBox, 92, 558, 640, 50),
+          rect: mapPageBox(leftBox, 298, 566, 320, 64),
           href: js.repoUrl,
           label: `Open ${js.title} on GitHub`,
-          variant: 'light',
+          variant: 'dark',
         });
         links.push({
           id: 'dev-apphide',
-          rect: mapPageBox(leftBox, 92, 1080, 640, 50),
+          rect: mapPageBox(leftBox, 68, 1124, 460, 64),
           href: ah.repoUrl,
           label: `Open ${ah.title} on GitHub`,
-          variant: 'light',
+          variant: 'dark',
         });
       }
 
       if (pdfPages.includes(DEV_II_RIGHT_PAGE) && validBox(rightBox)) {
-        const compact: Array<{ repo: string; cy: number }> = [
-          { repo: 'PaperSelect-V1.0', cy: 196 },
-          { repo: 'portfolio', cy: 528 },
-          { repo: 'Kanso', cy: 860 },
-        ];
-        compact.forEach(({ repo, cy }) => {
-          const p = findProj(repo);
+        const ps = findProj('PaperSelect-V1.0');
+        const po = findProj('portfolio');
+        links.push({
+          id: 'dev-PaperSelect-V1.0',
+          rect: mapPageBox(rightBox, 68, 566, 490, 64),
+          href: ps.repoUrl,
+          label: `Open ${ps.title} on GitHub`,
+          variant: 'dark',
+        });
+        if (po.liveUrl) {
           links.push({
-            id: `dev-${repo}`,
-            rect: mapPageBox(rightBox, 102, cy + 236, p.liveUrl ? 540 : 680, 48),
-            href: p.repoUrl,
-            label: `Open ${p.title} on GitHub`,
-            variant: 'light',
+            id: 'live-portfolio',
+            rect: mapPageBox(rightBox, 68, 1124, 212, 64),
+            href: po.liveUrl,
+            label: `Open ${po.title} live site`,
+            variant: 'dark',
           });
-          if (p.liveUrl) {
-            links.push({
-              id: `live-${repo}`,
-              rect: mapPageBox(rightBox, 68 + (1024 - 144) - 200, cy + 236, 174, 48),
-              href: p.liveUrl,
-              label: `Open ${p.title} live demo`,
-              variant: 'dark',
-            });
-          }
+        }
+        links.push({
+          id: 'dev-portfolio',
+          rect: mapPageBox(rightBox, 298, 1124, 330, 64),
+          href: po.repoUrl,
+          label: `Open ${po.title} on GitHub`,
+          variant: 'dark',
         });
       }
 
       if (pdfPages.includes(REPO_INDEX_PDF_PAGE) && validBox(leftBox)) {
         links.push({
           id: 'index-github-header',
-          rect: mapPageBox(leftBox, 68, 198, 430, 48),
+          rect: mapPageBox(leftBox, 564, 194, 392, 66),
           href: GITHUB_URL,
           label: "Open Varun's GitHub repositories",
-          variant: 'light',
+          variant: 'dark',
         });
         projects.forEach((proj, idx) => {
-          const iy = 266 + idx * 116;
+          const iy = 322 + idx * 138;
           links.push({
             id: `index-row-${proj.id}`,
-            rect: mapPageBox(leftBox, 68, iy + 6, 1024 - 144, 104),
+            rect: mapPageBox(leftBox, 68, iy, 888, 116),
             href: proj.repoUrl,
             label: `Open ${proj.title} on GitHub`,
-            variant: 'light',
+            variant: 'dark',
           });
         });
       }
@@ -192,10 +210,10 @@ export default function App() {
       if (pdfPages.includes(GOALS_PDF_PAGE) && validBox(rightBox)) {
         links.push({
           id: 'goals-github',
-          rect: mapPageBox(rightBox, 68, 1114, 1024 - 144, 92),
+          rect: mapPageBox(rightBox, 564, 1150, 392, 80),
           href: GITHUB_URL,
           label: "Open Varun's GitHub profile",
-          variant: 'light',
+          variant: 'dark',
         });
       }
 

@@ -516,7 +516,7 @@ export function createPagePreviewTexture(
     11: { bg: '#80E3C0', title: 'Nº 06 · REPOS SHIPPED', big: '8', accent: '#141A18' },
     12: { bg: '#212326', dark: true, title: 'GKVARUN ARCHIVE', big: 'ADMIT ONE', accent: '#F3F1EC' },
     13: { bg: '#F3F1EC', title: 'Nº 07 · EXIT 2026', big: '8 / 28.7K', accent: '#181A1F' },
-    14: { bg: '#F3F1EC', title: 'KANSO · NEXT UP', big: '2027?', accent: '#EA5D5B' },
+    14: { bg: '#F3F1EC', title: 'NEXT UP', big: '2027?', accent: '#EA5D5B' },
   };
 
   if (key === 'back-cover') {

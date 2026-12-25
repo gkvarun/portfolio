@@ -251,13 +251,13 @@ export class BookProtrudingProps {
     this.whaleMesh.rotation.set(0, 0, 0);
     this.whaleMesh.visible = !whaleLive;
 
-    // 4. "HELLO my name is Varun" sticker (blank cream back peeks on lower-left stack once turned past Page 4)
+    // 4. Lower-right "HELLO my name is Varun" die-cut sticker (permanently below "design")
     const helloLive = hasLiveSheet(HELLO_STICKER_PAGES);
     const helloLeft = isClosedBack || (!isClosedFront && progress >= 0.18);
     const hDir = helloLeft ? -1 : 1;
     this.helloMesh.material = helloLeft ? this.helloBackMat : this.helloFrontMat;
-    this.helloMesh.position.set(hDir * (0.96 * pageW), -0.30, baseZ - 0.004);
-    this.helloMesh.rotation.set(0, 0, hDir * 0.24);
+    this.helloMesh.position.set(hDir * pageW, -0.472, baseZ - 0.004);
+    this.helloMesh.rotation.set(0, 0, hDir * -0.04);
     this.helloMesh.visible = !helloLive;
   }
 

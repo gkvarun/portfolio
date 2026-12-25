@@ -1306,9 +1306,9 @@ export const Page13ExitNumbers: React.FC<{ ctx: PageRenderContext }> = ({ ctx })
 );
 
 export const Page14ShipIt2027: React.FC<{
-  kansoProj: ProjectEntry;
+  featuredProj: ProjectEntry;
   ctx: PageRenderContext;
-}> = ({ kansoProj, ctx }) => {
+}> = ({ featuredProj, ctx }) => {
   const exitStamp = STAMP_DEFINITIONS.find((s) => s.id === 'stamp-exit')!;
   const renewedSeal = STAMP_DEFINITIONS.find((s) => s.id === 'stamp-renewed')!;
 
@@ -1338,13 +1338,13 @@ export const Page14ShipIt2027: React.FC<{
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              ctx.onSelectProject(kansoProj);
+              ctx.onSelectProject(featuredProj);
             }}
             className="font-serif-passport text-lg font-semibold text-[#181A1F] hover:text-[#3848E5]"
           >
-            {kansoProj.title}
+            {featuredProj.title}
           </button>
-          <p className="text-xs text-[#4A4E57]">{kansoProj.summary}</p>
+          <p className="text-xs text-[#4A4E57]">{featuredProj.summary}</p>
         </div>
       </div>
 

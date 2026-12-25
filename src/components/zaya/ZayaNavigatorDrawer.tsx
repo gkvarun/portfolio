@@ -388,7 +388,7 @@ export const ZayaNavigatorDrawer: React.FC<ZayaNavigatorDrawerProps> = ({
 
               {!searchQuery.trim() ? (
                 <p className="px-1 py-4 text-[13px]" style={{ color: theme.textSecondary }}>
-                  Try searching for Paperfisher, FlappyBirdRL, AppHide, Chennai, or Kanso.
+                  Try searching for Paperfisher, FlappyBirdRL, AppHide, or Chennai.
                 </p>
               ) : searchResults.length === 0 ? (
                 <p className="px-1 py-6 text-center text-[13px]" style={{ color: theme.textSecondary }}>

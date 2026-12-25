@@ -292,7 +292,7 @@ export const PassportBackEnding: React.FC<{
               Continue building · 8 public repositories
             </p>
             <p className="font-serif-passport mt-1 text-lg font-medium text-[#181A1F]">
-              Explore “Kanso” & GitHub
+              Explore GitHub Projects
             </p>
           </div>
 

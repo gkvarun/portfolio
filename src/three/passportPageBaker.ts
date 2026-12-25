@@ -1027,7 +1027,7 @@ export function bakeSurfaceCanvas(
 
     ctx.fillStyle = '#181A1F';
     ctx.font = '500 42px "Lora", serif';
-    ctx.fillText('Explore “Kanso” & GitHub', 72, 1070);
+    ctx.fillText('Explore GitHub Projects', 72, 1070);
 
     // GitHub CTA button
     ctx.fillStyle = '#111215';
@@ -2254,7 +2254,7 @@ export function bakeSurfaceCanvas(
       drawPaperBase(ctx, '#F3F1EC', 'right', false, bakeCtx.uvActive);
       drawPerforatedMargin(ctx, true);
 
-      const kansoProj = p[6];
+      const featuredProj = p[5] ?? p[0];
       const exitStamp = STAMP_DEFINITIONS.find((s) => s.id === 'stamp-exit')!;
       const renewedSeal = STAMP_DEFINITIONS.find((s) => s.id === 'stamp-renewed')!;
 
@@ -2266,15 +2266,15 @@ export function bakeSurfaceCanvas(
 
       ctx.fillStyle = '#6B6F78';
       ctx.font = '500 20px "IBM Plex Mono", monospace';
-      ctx.fillText('ONE THAT JUST STARTED', 68, 376);
+      ctx.fillText('NEXT BUILD CYCLE', 68, 376);
 
       ctx.fillStyle = '#181A1F';
       ctx.font = '600 44px "Lora", serif';
-      ctx.fillText(kansoProj.title, 68, 434);
+      ctx.fillText(featuredProj.title, 68, 434);
       ctx.fillStyle = '#4A4E57';
       ctx.font = '400 27px "Lora", serif';
-      ctx.fillText('Minimalist software study anchored in Kanso —', 68, 482);
-      ctx.fillText('clarity through deliberate omission.', 68, 520);
+      ctx.fillText('Shipping focused tools and visual studies', 68, 482);
+      ctx.fillText('throughout the next year.', 68, 520);
 
       ctx.fillStyle = 'rgba(24,26,31,0.15)';
       ctx.fillRect(68, 570, PAGE_TEX_W - 156, 2);
@@ -2284,8 +2284,8 @@ export function bakeSurfaceCanvas(
         y0: 360 / PAGE_TEX_H,
         x1: 880 / PAGE_TEX_W,
         y1: 560 / PAGE_TEX_H,
-        label: 'Inspect Kanso Repository',
-        action: { type: 'inspect-project', projectId: kansoProj.id, stampId: renewedSeal.id },
+        label: `Inspect ${featuredProj.title}`,
+        action: { type: 'inspect-project', projectId: featuredProj.id, stampId: renewedSeal.id },
       });
 
       drawStampGraphic(ctx, exitStamp, 250, 1080, 0.94, -7, 'charcoal', bakeCtx.uvActive);

@@ -1,157 +1,92 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  ExternalLink,
-  Plus,
-  RotateCcw,
-  Trash2,
-  Upload,
-  X,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 
-interface GalleryPiece {
+interface BoardArtwork {
   id: string;
-  num: string;
-  title: string;
-  medium: string;
-  year: string;
-  description: string;
-  imageDataUrl?: string;
-  isCustom?: boolean;
+  src: string;
+  alt: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rotate?: number;
 }
 
-const STORAGE_KEY = 'gkvarun_art_gallery_v3';
+const BOARD_W = 2460;
+const BOARD_H = 1660;
 
-const DEFAULT_PIECES: GalleryPiece[] = [
+const ARTWORKS: BoardArtwork[] = [
   {
     id: 'koi-pond',
-    num: '01',
-    title: 'Koi Pond',
-    medium: 'Painting on Canvas',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-07.jpg',
+    src: '/assets/artworks/artwork-07.jpg',
+    alt: 'Artwork 1',
+    x: 880,
+    y: 470,
+    w: 440,
+    h: 550,
   },
   {
     id: 'unit-02',
-    num: '02',
-    title: 'Unit 02',
-    medium: 'Digital Illustration · Ink & Color',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-03.jpg',
+    src: '/assets/artworks/artwork-03.jpg',
+    alt: 'Artwork 2',
+    x: 1380,
+    y: 340,
+    w: 390,
+    h: 488,
   },
   {
-    id: 'exhale-monochrome',
-    num: '03',
-    title: 'Exhale',
-    medium: 'Digital Painting · Monochrome',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-02.jpg',
+    id: 'exhale',
+    src: '/assets/artworks/artwork-02.jpg',
+    alt: 'Artwork 3',
+    x: 420,
+    y: 390,
+    w: 380,
+    h: 475,
   },
   {
     id: 'penguin-splash',
-    num: '04',
-    title: 'Penguin Splash',
-    medium: 'Digital Painting · Illustration',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-01.jpg',
+    src: '/assets/artworks/artwork-01.jpg',
+    alt: 'Artwork 4',
+    x: 1410,
+    y: 890,
+    w: 370,
+    h: 462,
   },
   {
     id: 'emerald-wind',
-    num: '05',
-    title: 'Emerald Wind',
-    medium: 'Digital Illustration · Ink & Color',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-04.jpg',
+    src: '/assets/artworks/artwork-04.jpg',
+    alt: 'Artwork 5',
+    x: 460,
+    y: 930,
+    w: 365,
+    h: 450,
   },
   {
     id: 'kinetic-burst',
-    num: '06',
-    title: 'Kinetic Burst',
-    medium: 'Digital Illustration · Mixed Media',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-05.jpg',
+    src: '/assets/artworks/artwork-05.jpg',
+    alt: 'Artwork 6',
+    x: 1840,
+    y: 590,
+    w: 380,
+    h: 475,
   },
   {
-    id: 'artichoke-study',
-    num: '07',
-    title: 'Artichoke Still Life',
-    medium: 'Painting on Canvas',
-    year: '2026',
-    description: '',
-    imageDataUrl: '/assets/artworks/artwork-06.jpg',
+    id: 'artichoke-still-life',
+    src: '/assets/artworks/artwork-06.jpg',
+    alt: 'Artwork 7',
+    x: 895,
+    y: 1085,
+    w: 410,
+    h: 410,
   },
 ];
 
-function isModifiedDefault(piece: GalleryPiece): boolean {
-  if (piece.isCustom) return false;
-  const original = DEFAULT_PIECES.find((d) => d.id === piece.id);
-  return Boolean(original && piece.imageDataUrl !== original.imageDataUrl);
-}
-
-function renderFallbackPlaceholder(title: string): React.ReactNode {
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-[#191b20] p-6 text-center font-mono text-xs tracking-[0.14em] text-[#a7a298] uppercase">
-      {title}
-    </div>
-  );
-}
-
-function loadSavedPieces(): GalleryPiece[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_PIECES;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_PIECES;
-    return parsed as GalleryPiece[];
-  } catch {
-    return DEFAULT_PIECES;
-  }
-}
-
-function renumber(items: GalleryPiece[]): GalleryPiece[] {
-  return items.map((item, idx) => ({
-    ...item,
-    num: String(idx + 1).padStart(2, '0'),
-  }));
-}
-
-async function compressImageFile(file: File): Promise<string> {
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Could not read the selected image.'));
-    reader.readAsDataURL(file);
-  });
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    el.onload = () => resolve(el);
-    el.onerror = () => reject(new Error('Selected file could not be decoded as an image.'));
-    el.src = dataUrl;
-  });
-
-  const maxEdge = 1400;
-  const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-  const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
-  const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return dataUrl;
-  ctx.drawImage(img, 0, 0, w, h);
-  return canvas.toDataURL('image/jpeg', 0.86);
-}
+const INITIAL_SCALE = 0.78;
+const MIN_SCALE = 0.45;
+const MAX_SCALE = 1.85;
+const FADE_MS = 380;
+const DRAG_THRESHOLD_PX = 6;
+const FRICTION = 0.92;
 
 interface ArtGalleryModalProps {
   open: boolean;
@@ -159,489 +94,423 @@ interface ArtGalleryModalProps {
 }
 
 export function ArtGalleryModal({ open, onClose }: ArtGalleryModalProps) {
-  const [pieces, setPieces] = useState<GalleryPiece[]>(() => loadSavedPieces());
+  const [mounted, setMounted] = useState(open);
+  const [visible, setVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [zoomed, setZoomed] = useState(false);
-  const [panOrigin, setPanOrigin] = useState({ x: 50, y: 50 });
-  const [notice, setNotice] = useState<string | null>(null);
-  const [uploadTargetId, setUploadTargetId] = useState<string | null>(null);
-  const [addingNew, setAddingNew] = useState(false);
+  const [lightboxVisible, setLightboxVisible] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const transformRef = useRef({ x: 0, y: 0, scale: INITIAL_SCALE });
+  const dragRef = useRef({
+    active: false,
+    moved: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastTime: 0,
+    vx: 0,
+    vy: 0,
+  });
+  const inertiaRafRef = useRef(0);
 
-  const persistPieces = (next: GalleryPiece[]) => {
-    const numbered = renumber(next);
-    setPieces(numbered);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(numbered));
-      setNotice(null);
-    } catch {
-      setNotice('Browser storage is full—try a smaller image or remove an unused custom piece.');
+  const applyTransform = useCallback(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const { x, y, scale } = transformRef.current;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+  }, []);
+
+  const clampPan = useCallback((x: number, y: number, scale: number) => {
+    const vp = viewportRef.current;
+    const vw = vp ? vp.clientWidth : window.innerWidth;
+    const vh = vp ? vp.clientHeight : window.innerHeight;
+    const bw = BOARD_W * scale;
+    const bh = BOARD_H * scale;
+    const marginX = Math.max(180, vw * 0.25);
+    const marginY = Math.max(160, vh * 0.25);
+    const minX = Math.min(marginX, vw - bw - marginX);
+    const maxX = Math.max(marginX, vw - bw + marginX);
+    const minY = Math.min(marginY, vh - bh - marginY);
+    const maxY = Math.max(marginY, vh - bh + marginY);
+    return {
+      x: Math.max(minX, Math.min(maxX, x)),
+      y: Math.max(minY, Math.min(maxY, y)),
+    };
+  }, []);
+
+  const centerBoard = useCallback(() => {
+    const vp = viewportRef.current;
+    const vw = vp ? vp.clientWidth : window.innerWidth;
+    const vh = vp ? vp.clientHeight : window.innerHeight;
+    const scale = vw < 640 ? 0.56 : INITIAL_SCALE;
+    const focusX = 1120;
+    const focusY = 760;
+    transformRef.current = {
+      scale,
+      x: vw / 2 - focusX * scale,
+      y: vh / 2 - focusY * scale,
+    };
+    applyTransform();
+  }, [applyTransform]);
+
+  const stopInertia = useCallback(() => {
+    if (inertiaRafRef.current) {
+      cancelAnimationFrame(inertiaRafRef.current);
+      inertiaRafRef.current = 0;
     }
-  };
+  }, []);
 
+  // Mount & fade-in / fade-out lifecycle
   useEffect(() => {
-    if (!open) {
-      setActiveIndex(null);
-      setZoomed(false);
-      return;
+    if (open) {
+      setMounted(true);
+      const raf1 = requestAnimationFrame(() => {
+        centerBoard();
+        requestAnimationFrame(() => setVisible(true));
+      });
+      return () => cancelAnimationFrame(raf1);
+    } else {
+      setVisible(false);
+      setLightboxVisible(false);
+      stopInertia();
+      const timer = window.setTimeout(() => {
+        setMounted(false);
+        setActiveIndex(null);
+      }, FADE_MS);
+      return () => window.clearTimeout(timer);
     }
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const inField =
-        target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+  }, [open, centerBoard, stopInertia]);
 
+  // Center again on resize while open
+  useEffect(() => {
+    if (!mounted) return;
+    const onResize = () => {
+      const clamped = clampPan(
+        transformRef.current.x,
+        transformRef.current.y,
+        transformRef.current.scale
+      );
+      transformRef.current.x = clamped.x;
+      transformRef.current.y = clamped.y;
+      applyTransform();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [mounted, clampPan, applyTransform]);
+
+  // Lightbox fade lifecycle
+  const openLightbox = useCallback((idx: number) => {
+    setActiveIndex(idx);
+    requestAnimationFrame(() => setLightboxVisible(true));
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightboxVisible(false);
+    window.setTimeout(() => setActiveIndex(null), 260);
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (activeIndex !== null) {
-          setActiveIndex(null);
-          setZoomed(false);
-        } else {
-          onClose();
-        }
-        return;
-      }
-      if (inField || activeIndex === null) return;
-      if (e.key === 'ArrowRight') {
-        setZoomed(false);
-        setActiveIndex((idx) => (idx === null ? null : (idx + 1) % pieces.length));
-      } else if (e.key === 'ArrowLeft') {
-        setZoomed(false);
+        if (activeIndex !== null) closeLightbox();
+        else onClose();
+      } else if (activeIndex !== null && e.key === 'ArrowRight') {
+        setActiveIndex((idx) => (idx === null ? null : (idx + 1) % ARTWORKS.length));
+      } else if (activeIndex !== null && e.key === 'ArrowLeft') {
         setActiveIndex((idx) =>
-          idx === null ? null : (idx - 1 + pieces.length) % pieces.length
+          idx === null ? null : (idx - 1 + ARTWORKS.length) % ARTWORKS.length
         );
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose, activeIndex, pieces.length]);
+  }, [open, activeIndex, closeLightbox, onClose]);
 
-  if (!open) return null;
+  useEffect(() => stopInertia, [stopInertia]);
 
-  const triggerUploadForSlot = (id: string) => {
-    setAddingNew(false);
-    setUploadTargetId(id);
-    fileInputRef.current?.click();
+  if (!mounted) return null;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if ((e.target as HTMLElement).closest('a, button[data-ui="true"]')) return;
+    stopInertia();
+    const now = performance.now();
+    dragRef.current = {
+      active: true,
+      moved: false,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      lastTime: now,
+      vx: 0,
+      vy: 0,
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture errors
+    }
   };
 
-  const triggerAddNewPiece = () => {
-    setUploadTargetId(null);
-    setAddingNew(true);
-    fileInputRef.current?.click();
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+
+    const totalDist = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+    if (!drag.moved && totalDist >= DRAG_THRESHOLD_PX) {
+      drag.moved = true;
+      setIsDragging(true);
+    }
+
+    const dx = e.clientX - drag.lastX;
+    const dy = e.clientY - drag.lastY;
+    const now = performance.now();
+    const dt = Math.max(8, now - drag.lastTime);
+
+    drag.vx = dx / (dt / 16);
+    drag.vy = dy / (dt / 16);
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
+    drag.lastTime = now;
+
+    const clamped = clampPan(
+      transformRef.current.x + dx,
+      transformRef.current.y + dy,
+      transformRef.current.scale
+    );
+    transformRef.current.x = clamped.x;
+    transformRef.current.y = clamped.y;
+    applyTransform();
   };
 
-  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag.active || e.pointerId !== drag.pointerId) return;
+    drag.active = false;
+    setIsDragging(false);
 
     try {
-      const compressed = await compressImageFile(file);
-      const baseTitle = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture errors
+    }
 
-      if (addingNew) {
-        const created: GalleryPiece = {
-          id: `custom-${Date.now()}`,
-          num: String(pieces.length + 1).padStart(2, '0'),
-          title: baseTitle || 'Untitled Artwork',
-          medium: 'Uploaded Artwork',
-          year: String(new Date().getFullYear()),
-          description: '',
-          imageDataUrl: compressed,
-          isCustom: true,
-        };
-        const next = [...pieces, created];
-        persistPieces(next);
-        setActiveIndex(next.length - 1);
-      } else if (uploadTargetId) {
-        const next = pieces.map((piece) =>
-          piece.id === uploadTargetId ? { ...piece, imageDataUrl: compressed } : piece
-        );
-        persistPieces(next);
+    if (!drag.moved) return;
+
+    // Gentle momentum glide after releasing the board
+    let vx = Math.max(-36, Math.min(36, drag.vx));
+    let vy = Math.max(-36, Math.min(36, drag.vy));
+    const glide = () => {
+      if (Math.abs(vx) < 0.15 && Math.abs(vy) < 0.15) {
+        inertiaRafRef.current = 0;
+        return;
       }
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Unable to upload artwork.');
-    } finally {
-      setAddingNew(false);
-      setUploadTargetId(null);
+      const clamped = clampPan(
+        transformRef.current.x + vx,
+        transformRef.current.y + vy,
+        transformRef.current.scale
+      );
+      transformRef.current.x = clamped.x;
+      transformRef.current.y = clamped.y;
+      applyTransform();
+      vx *= FRICTION;
+      vy *= FRICTION;
+      inertiaRafRef.current = requestAnimationFrame(glide);
+    };
+    inertiaRafRef.current = requestAnimationFrame(glide);
+  };
+
+  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    stopInertia();
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const oldScale = transformRef.current.scale;
+      const nextScale = Math.max(
+        MIN_SCALE,
+        Math.min(MAX_SCALE, oldScale * Math.exp(-e.deltaY / 500))
+      );
+      const ratio = nextScale / oldScale;
+      const clamped = clampPan(
+        mx - (mx - transformRef.current.x) * ratio,
+        my - (my - transformRef.current.y) * ratio,
+        nextScale
+      );
+      transformRef.current = { x: clamped.x, y: clamped.y, scale: nextScale };
+      applyTransform();
+      return;
     }
+
+    // Trackpad / wheel pans naturally across the board
+    const clamped = clampPan(
+      transformRef.current.x - e.deltaX,
+      transformRef.current.y - e.deltaY,
+      transformRef.current.scale
+    );
+    transformRef.current.x = clamped.x;
+    transformRef.current.y = clamped.y;
+    applyTransform();
   };
 
-  const resetStarterSlot = (id: string) => {
-    const original = DEFAULT_PIECES.find((d) => d.id === id);
-    if (!original) return;
-    persistPieces(pieces.map((p) => (p.id === id ? { ...original } : p)));
-  };
-
-  const deleteCustomPiece = (id: string) => {
-    const idx = pieces.findIndex((p) => p.id === id);
-    const next = pieces.filter((p) => p.id !== id);
-    persistPieces(next);
-    if (activeIndex !== null) {
-      if (next.length === 0) setActiveIndex(null);
-      else if (idx === activeIndex) setActiveIndex(Math.min(idx, next.length - 1));
-    }
-  };
-
-  const updatePieceField = (
-    id: string,
-    field: 'title' | 'medium' | 'year' | 'description',
-    value: string
-  ) => {
-    persistPieces(pieces.map((p) => (p.id === id ? { ...p, [field]: value } : p)));
-  };
-
-  const activePiece = activeIndex !== null ? pieces[activeIndex] ?? null : null;
+  const activeArtwork = activeIndex !== null ? ARTWORKS[activeIndex] ?? null : null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
-      style={{ backgroundColor: 'rgba(14, 15, 19, 0.96)' }}
+      className="fixed inset-0 z-50 overflow-hidden bg-[#0F1012] select-none transition-opacity duration-[380ms] ease-out"
+      style={{
+        opacity: visible ? 1 : 0,
+      }}
       role="dialog"
       aria-modal="true"
-      aria-label="Art and Design Gallery"
-      onClick={onClose}
+      aria-label="Gallery"
     >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileSelected}
-      />
-
-      {!activePiece ? (
+      {/* Draggable expansive artwork workspace */}
+      <div
+        ref={viewportRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        className={`relative h-full w-full touch-none overflow-hidden ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(250, 247, 240, 0.085) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+      >
         <div
-          className="relative flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-[#f4efe4]/15 bg-[#191b20] text-[#f4efe4] shadow-2xl"
-          onClick={(e) => e.stopPropagation()}
+          ref={boardRef}
+          className="absolute top-0 left-0 origin-top-left will-change-transform"
+          style={{
+            width: `${BOARD_W}px`,
+            height: `${BOARD_H}px`,
+            transform: `translate3d(0px, 0px, 0) scale(${INITIAL_SCALE})`,
+          }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#f4efe4]/12 px-6 py-4 sm:px-8">
-            <div>
-              <p className="font-mono text-xs tracking-[0.2em] text-[#e63946]">
-                ART &amp; DESIGN ARCHIVE · GKVARUN
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight">The Gallery</h2>
+          {ARTWORKS.map((art, idx) => (
+            <div
+              key={art.id}
+              onClick={() => {
+                if (dragRef.current.moved) return;
+                openLightbox(idx);
+              }}
+              className="group absolute overflow-hidden rounded-[6px] bg-[#16181C] shadow-[0_24px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 transition-all duration-300 ease-out hover:ring-white/30"
+              style={{
+                left: `${art.x}px`,
+                top: `${art.y}px`,
+                width: `${art.w}px`,
+                height: `${art.h}px`,
+                opacity: visible ? 1 : 0,
+                transform: visible ? 'scale(1)' : 'scale(0.95)',
+                transitionDelay: visible ? `${idx * 45}ms` : '0ms',
+              }}
+            >
+              <img
+                src={art.src}
+                alt={art.alt}
+                draggable={false}
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              />
             </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <a
-                href="https://www.instagram.com/varun.girishkrishna/"
-                target="_blank"
-                rel="noreferrer"
-                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f4efe4]/20 px-3.5 py-2 font-mono text-xs text-[#f4efe4] transition-colors hover:border-[#e63946] hover:bg-[#e63946]/15"
-              >
-                @varun.girishkrishna
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <button
-                type="button"
-                onClick={triggerAddNewPiece}
-                className="flex cursor-pointer items-center gap-2 rounded-full bg-[#d62828] px-4 py-2 text-xs font-bold tracking-wider text-[#f4efe4] uppercase transition-colors hover:bg-[#e63946]"
-              >
-                <Plus className="h-4 w-4" />
-                Add Artwork
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#f4efe4]/20 text-[#f4efe4] transition-colors hover:bg-[#f4efe4]/10"
-                aria-label="Close gallery"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="overflow-y-auto p-6 sm:p-8">
-            <p className="mb-6 max-w-2xl text-sm text-[#cfc9bc]">
-              Click any artwork to inspect it full-size with zoom and editable details. You can also upload additional pieces or replace any slot anytime.
-            </p>
-
-            {notice && (
-              <div className="mb-5 rounded-xl border border-[#e63946]/50 bg-[#e63946]/12 px-4 py-2.5 text-sm text-[#f4efe4]">
-                {notice}
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {pieces.map((piece, idx) => (
-                <div
-                  key={piece.id}
-                  className="group overflow-hidden rounded-xl border border-[#f4efe4]/12 bg-[#21242b] transition-colors hover:border-[#e63946]/60"
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setZoomed(false);
-                      setActiveIndex(idx);
-                    }}
-                    className="relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden bg-[#121318] text-left"
-                    aria-label={`Inspect ${piece.title}`}
-                  >
-                    {piece.imageDataUrl ? (
-                      <img
-                        src={piece.imageDataUrl}
-                        alt={piece.title}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      renderFallbackPlaceholder(piece.title)
-                    )}
-                    <span className="pointer-events-none absolute right-3 bottom-3 flex items-center gap-1.5 rounded-full bg-[#191b20]/85 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#f4efe4] uppercase opacity-0 transition-opacity group-hover:opacity-100">
-                      <ZoomIn className="h-3.5 w-3.5 text-[#e63946]" />
-                      Inspect
-                    </span>
-                  </button>
-
-                  <div className="p-4">
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em] text-[#a7a298]">
-                      <span>
-                        {piece.num} · {piece.medium}
-                      </span>
-                      <span>{piece.year}</span>
-                    </div>
-                    <h3 className="mt-1.5 text-lg font-semibold text-[#f4efe4]">
-                      {piece.title}
-                    </h3>
-                    {piece.description.trim() && (
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#c3bdb0]">
-                        {piece.description}
-                      </p>
-                    )}
-
-                    <div className="mt-4 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => triggerUploadForSlot(piece.id)}
-                        className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#f4efe4]/18 px-3 py-1.5 font-mono text-[11px] font-semibold text-[#f4efe4] uppercase transition-colors hover:border-[#e63946] hover:bg-[#e63946]/15"
-                      >
-                        <Upload className="h-3.5 w-3.5" />
-                        {piece.imageDataUrl ? 'Replace' : 'Upload'}
-                      </button>
-
-                      {isModifiedDefault(piece) && (
-                        <button
-                          type="button"
-                          onClick={() => resetStarterSlot(piece.id)}
-                          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#f4efe4]/14 px-3 py-1.5 font-mono text-[11px] text-[#c3bdb0] uppercase transition-colors hover:bg-[#f4efe4]/10 hover:text-[#f4efe4]"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                          Reset
-                        </button>
-                      )}
-
-                      {piece.isCustom && (
-                        <button
-                          type="button"
-                          onClick={() => deleteCustomPiece(piece.id)}
-                          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#e63946]/35 px-3 py-1.5 font-mono text-[11px] text-[#e63946] uppercase transition-colors hover:bg-[#e63946]/15"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Remove
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          ))}
         </div>
-      ) : (
-        <div
-          className="relative flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#f4efe4]/15 bg-[#191b20] text-[#f4efe4] shadow-2xl"
-          onClick={(e) => e.stopPropagation()}
+      </div>
+
+      {/* Minimal top-right controls: Instagram link (the only text) + icon-only close */}
+      <div className="pointer-events-none fixed top-5 right-5 z-20 flex items-center gap-2.5 sm:top-6 sm:right-6">
+        <a
+          href="https://www.instagram.com/varun.girishkrishna/"
+          target="_blank"
+          rel="noreferrer"
+          data-ui="true"
+          className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-[#181A1F]/90 px-4 py-2 font-mono text-xs tracking-[0.06em] text-[#FAF7F0] ring-1 ring-white/15 transition-colors hover:bg-[#FAF7F0] hover:text-[#0F1012]"
         >
-          <div className="flex items-center justify-between border-b border-[#f4efe4]/12 px-5 py-3.5">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomed(false);
-                  setActiveIndex(null);
-                }}
-                className="cursor-pointer rounded-full border border-[#f4efe4]/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-[#f4efe4] uppercase transition-colors hover:bg-[#f4efe4]/10"
-              >
-                ← Grid
-              </button>
-              <span className="font-mono text-xs tracking-[0.16em] text-[#e63946]">
-                {activePiece.num} / {String(pieces.length).padStart(2, '0')}
-              </span>
-            </div>
+          <span>@varun.girishkrishna</span>
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+        <button
+          type="button"
+          data-ui="true"
+          onClick={onClose}
+          aria-label="Close"
+          className="pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#181A1F]/90 text-[#FAF7F0] ring-1 ring-white/15 transition-colors hover:bg-[#FAF7F0] hover:text-[#0F1012]"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setZoomed((z) => !z)}
-                className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[#f4efe4]/20 px-3.5 py-1.5 font-mono text-xs font-semibold text-[#f4efe4] uppercase transition-colors hover:border-[#e63946] hover:bg-[#e63946]/15"
-              >
-                {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-                {zoomed ? 'Fit' : 'Zoom'}
-              </button>
-              <button
-                type="button"
-                onClick={() => triggerUploadForSlot(activePiece.id)}
-                className="flex cursor-pointer items-center gap-1.5 rounded-full bg-[#d62828] px-3.5 py-1.5 font-mono text-xs font-bold text-[#f4efe4] uppercase transition-colors hover:bg-[#e63946]"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                {activePiece.imageDataUrl ? 'Replace' : 'Upload'}
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#f4efe4]/20 text-[#f4efe4] transition-colors hover:bg-[#f4efe4]/10"
-                aria-label="Close gallery"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+      {/* Minimal text-free fullscreen lightbox */}
+      {activeArtwork && (
+        <div
+          onClick={closeLightbox}
+          className="fixed inset-0 z-30 flex items-center justify-center bg-[#0B0C0E]/96 p-6 transition-opacity duration-[260ms] ease-out sm:p-12"
+          style={{ opacity: lightboxVisible ? 1 : 0 }}
+        >
+          <button
+            type="button"
+            data-ui="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((idx) =>
+                idx === null ? null : (idx - 1 + ARTWORKS.length) % ARTWORKS.length
+              );
+            }}
+            aria-label="Previous"
+            className="absolute left-4 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#181A1F]/90 text-[#FAF7F0] ring-1 ring-white/15 transition-colors hover:bg-[#FAF7F0] hover:text-[#0F1012] sm:left-7"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
 
-          <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_320px]">
-            <div className="relative flex min-h-0 items-center justify-center overflow-hidden bg-[#121318] p-4 sm:p-8">
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomed(false);
-                  setActiveIndex((idx) =>
-                    idx === null ? null : (idx - 1 + pieces.length) % pieces.length
-                  );
-                }}
-                aria-label="Previous artwork"
-                className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f4efe4]/22 bg-[#191b20]/85 text-[#f4efe4] transition-colors hover:border-[#e63946] hover:bg-[#e63946]"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
+          <img
+            src={activeArtwork.src}
+            alt={activeArtwork.alt}
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+            className="max-h-[86vh] max-w-[88vw] rounded-[6px] object-contain shadow-[0_32px_90px_rgba(0,0,0,0.75)] transition-transform duration-300 ease-out"
+            style={{ transform: lightboxVisible ? 'scale(1)' : 'scale(0.96)' }}
+          />
 
-              <div
-                onClick={() => setZoomed((z) => !z)}
-                onMouseMove={(e) => {
-                  if (!zoomed) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-                  const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-                  setPanOrigin({ x, y });
-                }}
-                className={`relative h-full max-h-[74vh] w-full max-w-[640px] overflow-hidden rounded-xl border border-[#f4efe4]/12 bg-[#191b20] ${
-                  zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
-                }`}
-              >
-                <div
-                  className="h-full w-full transition-transform duration-200 ease-out"
-                  style={{
-                    transform: zoomed ? 'scale(1.85)' : 'scale(1)',
-                    transformOrigin: `${panOrigin.x}% ${panOrigin.y}%`,
-                  }}
-                >
-                  {activePiece.imageDataUrl ? (
-                    <img
-                      src={activePiece.imageDataUrl}
-                      alt={activePiece.title}
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    renderFallbackPlaceholder(activePiece.title)
-                  )}
-                </div>
-              </div>
+          <button
+            type="button"
+            data-ui="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveIndex((idx) => (idx === null ? null : (idx + 1) % ARTWORKS.length));
+            }}
+            aria-label="Next"
+            className="absolute right-4 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#181A1F]/90 text-[#FAF7F0] ring-1 ring-white/15 transition-colors hover:bg-[#FAF7F0] hover:text-[#0F1012] sm:right-7"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomed(false);
-                  setActiveIndex((idx) => (idx === null ? null : (idx + 1) % pieces.length));
-                }}
-                aria-label="Next artwork"
-                className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f4efe4]/22 bg-[#191b20]/85 text-[#f4efe4] transition-colors hover:border-[#e63946] hover:bg-[#e63946]"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-4 overflow-y-auto border-t border-[#f4efe4]/12 bg-[#1e2026] p-5 lg:border-t-0 lg:border-l">
-              <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[#e63946] uppercase">
-                Slot Details (Auto-Saved)
-              </p>
-
-              <label className="block">
-                <span className="font-mono text-[10px] tracking-[0.15em] text-[#a7a298] uppercase">
-                  Title
-                </span>
-                <input
-                  type="text"
-                  value={activePiece.title}
-                  onChange={(e) => updatePieceField(activePiece.id, 'title', e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#f4efe4]/15 bg-[#191b20] px-3 py-2 text-sm font-semibold text-[#f4efe4] outline-none focus:border-[#e63946]"
-                />
-              </label>
-
-              <div className="grid grid-cols-[1fr_92px] gap-2.5">
-                <label className="block">
-                  <span className="font-mono text-[10px] tracking-[0.15em] text-[#a7a298] uppercase">
-                    Medium
-                  </span>
-                  <input
-                    type="text"
-                    value={activePiece.medium}
-                    onChange={(e) => updatePieceField(activePiece.id, 'medium', e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#f4efe4]/15 bg-[#191b20] px-3 py-2 text-xs text-[#f4efe4] outline-none focus:border-[#e63946]"
-                  />
-                </label>
-                <label className="block">
-                  <span className="font-mono text-[10px] tracking-[0.15em] text-[#a7a298] uppercase">
-                    Year
-                  </span>
-                  <input
-                    type="text"
-                    value={activePiece.year}
-                    onChange={(e) => updatePieceField(activePiece.id, 'year', e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#f4efe4]/15 bg-[#191b20] px-3 py-2 font-mono text-xs text-[#f4efe4] outline-none focus:border-[#e63946]"
-                  />
-                </label>
-              </div>
-
-              <label className="block">
-                <span className="font-mono text-[10px] tracking-[0.15em] text-[#a7a298] uppercase">
-                  Notes
-                </span>
-                <textarea
-                  rows={5}
-                  value={activePiece.description}
-                  onChange={(e) =>
-                    updatePieceField(activePiece.id, 'description', e.target.value)
-                  }
-                  className="mt-1 w-full resize-none rounded-lg border border-[#f4efe4]/15 bg-[#191b20] px-3 py-2 text-sm leading-relaxed text-[#dfd9cc] outline-none focus:border-[#e63946]"
-                />
-              </label>
-
-              {notice && (
-                <div className="rounded-lg border border-[#e63946]/50 bg-[#e63946]/12 px-3 py-2 text-xs text-[#f4efe4]">
-                  {notice}
-                </div>
-              )}
-
-              <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                {isModifiedDefault(activePiece) && (
-                  <button
-                    type="button"
-                    onClick={() => resetStarterSlot(activePiece.id)}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#f4efe4]/18 px-3 py-2 font-mono text-xs text-[#c3bdb0] uppercase transition-colors hover:bg-[#f4efe4]/10 hover:text-[#f4efe4]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reset Slot
-                  </button>
-                )}
-                {activePiece.isCustom && (
-                  <button
-                    type="button"
-                    onClick={() => deleteCustomPiece(activePiece.id)}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#e63946]/45 px-3 py-2 font-mono text-xs text-[#e63946] uppercase transition-colors hover:bg-[#e63946]/15"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete Piece
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            data-ui="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              closeLightbox();
+            }}
+            aria-label="Close"
+            className="absolute top-5 right-5 z-40 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#181A1F]/90 text-[#FAF7F0] ring-1 ring-white/15 transition-colors hover:bg-[#FAF7F0] hover:text-[#0F1012] sm:top-6 sm:right-6"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
     </div>

@@ -246,7 +246,7 @@ export const ThreeBookStage: React.FC<ThreeBookStageProps> = ({
         return <Page13ExitNumbers ctx={ctx} />;
       case 14:
       default:
-        return <Page14ShipIt2027 kansoProj={p[6]} ctx={ctx} />;
+        return <Page14ShipIt2027 featuredProj={p[5] ?? p[0]} ctx={ctx} />;
     }
   };
 

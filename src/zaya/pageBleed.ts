@@ -1,4 +1,4 @@
-export const PAGE_BLEED_OUTER = 0.132;
+export const PAGE_BLEED_OUTER = 0.155;
 export const PAGE_BLEED_TOP = 0.124;
 export const PAGE_BLEED_BOTTOM = 0.098;
 export const PAGE_CORNER_R_WORLD = 0.030;
@@ -405,10 +405,10 @@ export function paintOversizedPageCanvas(
     if (HELLO_STICKER_PAGES[idx] === bookPage) {
       drawHelloVarunSticker(
         ctx,
-        spineX + dir * (0.96 * cw),
-        paperY + ch * 0.80,
+        spineX + dir * (1.0 * cw),
+        paperY + ch * 0.972,
         pxPerUnit,
-        dir * -0.24,
+        dir * 0.04,
         backingOnly
       );
     }
