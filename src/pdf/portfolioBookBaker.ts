@@ -59,7 +59,7 @@ export interface PortfolioBakeContext {
 export const PORTFOLIO_SURFACES: Array<{ key: PortfolioSurfaceKey; label: string }> = [
   { key: 'cover-front', label: 'Cover — My Portfolio' },
   { key: 'page-1', label: '01 - About' },
-  { key: 'page-2', label: '01 - About (Practice)' },
+  { key: 'page-2', label: '02 - What I do' },
   { key: 'page-3', label: '03 - Highlights' },
   { key: 'page-4', label: '04 - Milestones' },
   { key: 'page-5', label: '05 - Paperfisher' },
@@ -836,7 +836,12 @@ export function bakePortfolioPageCanvas(
     /* PAGE 1 — EXACT EMBEDDED USER PDF (Page_1_f4ed3c7c.pdf)                  */
     /* ---------------------------------------------------------------------- */
     case 'page-1': {
-      if (!drawEmbeddedPdfPage(photos.pageOnePdfImg)) {
+      if (drawEmbeddedPdfPage(photos.pageOnePdfImg)) {
+        // Mask the PDF's slightly lower baked-in label so it aligns with pages 3-18
+        ctx.fillStyle = CREAM;
+        ctx.fillRect(838, 46, 166, 39);
+        drawCornerTag(ctx, '01 - About', 'right');
+      } else {
         // Fallback recreates the exact Page 1 layout cleanly if image fails
         drawSunburstPaper(ctx, 'left', 220, 840, 18);
         drawCornerTag(ctx, '01 - About', 'right');
@@ -874,9 +879,14 @@ export function bakePortfolioPageCanvas(
     /* PAGE 2 — EXACT EMBEDDED USER PDF (Page_2_b6129220.pdf)                  */
     /* ---------------------------------------------------------------------- */
     case 'page-2': {
-      if (!drawEmbeddedPdfPage(photos.pageTwoPdfImg, 'cover')) {
+      if (drawEmbeddedPdfPage(photos.pageTwoPdfImg, 'cover')) {
+        // Seamlessly mask the PDF's baked-in "01 - About" with the clean peach strip just above it
+        const pdf2 = photos.pageTwoPdfImg!;
+        ctx.drawImage(pdf2, 1392, 16, 276, 14, 854, 16, 170, 40);
+        drawCornerTag(ctx, '02 - What I do', 'right');
+      } else {
         drawSunburstPaper(ctx, 'right', 780, 900, 18);
-        drawCornerTag(ctx, '01 - About', 'right');
+        drawCornerTag(ctx, '02 - What I do', 'right');
         drawGradientTitle(ctx, 'to back-end', 56, 160, 104, 720, 'left', 700);
         drawGradientTitle(ctx, 'and AI', 56, 260, 104, 520, 'left', 700);
         drawRichParagraph(

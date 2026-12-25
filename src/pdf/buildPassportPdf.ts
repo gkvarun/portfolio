@@ -110,7 +110,7 @@ function getSearchableEntriesForPage(
       ];
     case 3:
       return [
-        { text: '01 - About', x: 320, y: 36, size: 12 },
+        { text: '02 - What I do', x: 320, y: 36, size: 12 },
         { text: 'to back-end development and AI', x: 24, y: 80, size: 22 },
         { text: 'varun@arch : ~$', x: 120, y: 120, size: 12 },
         { text: 'from drawing, to front end design', x: 180, y: 420, size: 18 },
